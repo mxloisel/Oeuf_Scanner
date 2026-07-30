@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=42"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ct-scanner"
+version = "0.1.0"
+description = "Simulateur pédagogique de scanner CT"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+]
+
+# Lance `ct-scanner` depuis le terminal après `pip install -e .`
+[project.scripts]
+ct-scanner = "scanner.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["scanner*"]
