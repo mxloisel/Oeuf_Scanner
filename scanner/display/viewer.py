@@ -6,6 +6,9 @@ un ou deux tableaux NumPy et les affiche.
 
 from __future__ import annotations
 
+import os
+from datetime import datetime
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
@@ -37,38 +40,12 @@ class SliceViewer:
         self._title2 = title2
         self._nb_slices = vol.shape[0]
 
-    def show(self) -> None:
-        """Ouvre la fenêtre matplotlib interactive (bloquant jusqu'à fermeture)."""
-        if self._vol2 is not None:
-            self._show_dual()
-        else:
-            self._show_single()
 
     # ------------------------------------------------------------------
     # Vues internes
     # ------------------------------------------------------------------
 
-    def _show_single(self) -> None:
-        fig, ax = plt.subplots(figsize=(7, 7))
-        plt.subplots_adjust(bottom=0.15)
-
-        img = ax.imshow(self._vol[0], cmap="gray", vmin=0, vmax=255, origin="upper")
-        ax.set_title(f"Coupe 0  |  {self._title}")
-
-        ax_slider = plt.axes([0.2, 0.04, 0.6, 0.03])
-        slider = Slider(ax_slider, "Coupe", 0, self._nb_slices - 1, valinit=0, valstep=1)
-
-        def update(val: float) -> None:
-            coupe = int(slider.val)
-            img.set_data(self._vol[coupe])
-            ax.set_title(f"Coupe {coupe}  |  {self._title}")
-            fig.canvas.draw_idle()
-
-        slider.on_changed(update)
-        fig.canvas.mpl_connect("scroll_event", lambda e: self._on_scroll(e, slider))
-        plt.show()
-
-    def _show_dual(self) -> None:
+    def show(self) -> None:
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 7))
         plt.subplots_adjust(bottom=0.12)
 
@@ -92,6 +69,40 @@ class SliceViewer:
         slider.on_changed(update)
         fig.canvas.mpl_connect("scroll_event", lambda e: self._on_scroll(e, slider))
         plt.show()
+
+    def save(self, base_dir: str = "export") -> str:
+        """Enregistre les coupes dans base_dir/<date_heure>/<vue>/coupe_NNN.png.
+
+        Args:
+            base_dir: Dossier racine de l'export. Défaut : "export" (relatif au cwd).
+
+        Returns:
+            Le chemin du dossier horodaté créé (ex: export/2026-07-31_14-30-00).
+        """
+        horodatage = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        dossier_export = os.path.join(base_dir, horodatage)
+
+        self._save_volume(self._vol, self._title, dossier_export)
+        if self._vol2 is not None:
+            self._save_volume(self._vol2, self._title2, dossier_export)
+
+        print(f"Export terminé : {dossier_export}")
+        return dossier_export
+
+    @staticmethod
+    def _save_volume(vol: np.ndarray, vue: str, dossier_base: str) -> None:
+        """Enregistre toutes les coupes d'un volume dans dossier_base/vue/."""
+        dossier = os.path.join(dossier_base, vue)
+        os.makedirs(dossier, exist_ok=True)
+        for i in range(vol.shape[0]):
+            plt.imsave(
+                os.path.join(dossier, f"coupe_{i:03d}.png"),
+                vol[i],
+                cmap="gray",
+                vmin=0,
+                vmax=255,
+            )
+        
 
     # ------------------------------------------------------------------
     # Gestion de la molette

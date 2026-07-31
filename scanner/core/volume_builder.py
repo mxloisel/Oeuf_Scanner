@@ -63,8 +63,9 @@ class VolumeBuilder:
 
         # Grilles de coordonnées pour tout le volume en une seule fois (vectorisé)
         z_idx, y_idx, x_idx = np.indices((nb_slices, size, size))
-
+        
         for zone in self._phantom.zones:
+            print(f"Peinture de la zone {zone.nom!r} (valeur={zone.valeur})…")
             self._apply_zone(vol, zone, orientation, x_idx, y_idx, z_idx, cx, cy, cz)
 
         # Bruit gaussien simulant le capteur physique

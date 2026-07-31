@@ -57,23 +57,46 @@ pip install -e .
 # Afficher les deux vues côte à côte (dessus + côté)
 python -m scanner.cli.main
 
-# Vue de côté uniquement
-python -m scanner.cli.main cote
-
-# Vue du dessus uniquement
-python -m scanner.cli.main dessus
-
 # Sans bruit gaussien
 python -m scanner.cli.main --sigma 0
 
+# Avec export
+python -m scanner.cli.main --export
+
 # Après `pip install -e .`, commande directe disponible :
 ct-scanner
-ct-scanner cote --sigma 5
+ct-scanner --sigma 0
 ```
 
 **Navigation dans la fenêtre :**
 - Glisser le slider en bas pour changer de coupe
 - Molette de la souris pour défiler coupe par coupe
+
+---
+
+## Exporter les coupes en images
+
+Depuis le code, après avoir créé le viewer :
+
+```python
+viewer = SliceViewer(vol_dessus, title="dessus", vol2=vol_cote, title2="côté")
+viewer.save()                    # → export/2026-07-31_14-30-00/dessus/ + .../côté/
+viewer.save("C:/mes_exports")    # dossier racine personnalisé
+```
+
+Structure générée :
+```
+export/
+└── 2026-07-31_14-30-00/
+    ├── dessus/
+    │   ├── coupe_000.png
+    │   └── …
+    └── côté/
+        ├── coupe_000.png
+        └── …
+```
+
+Le dossier `export/` est ignoré par Git (`.gitignore`).
 
 ---
 

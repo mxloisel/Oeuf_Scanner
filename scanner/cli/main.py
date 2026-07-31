@@ -18,21 +18,23 @@ def _parse_args() -> argparse.Namespace:
         description="Simulateur de scanner CT pédagogique.",
     )
     parser.add_argument(
-        "orientation",
-        nargs="?",
-        choices=VolumeBuilder.ORIENTATIONS,
-        default=None,
-        help=(
-            "Orientation de la vue : 'dessus' ou 'cote'. "
-            "Si absent, les deux vues sont affichées côte à côte."
-        ),
-    )
-    parser.add_argument(
         "--sigma",
         type=float,
         default=None,
         metavar="SIGMA",
         help="Écart-type du bruit gaussien (0 = sans bruit). Défaut : valeur du fantôme.",
+    )
+
+    parser.add_argument(
+        "--display",
+        action="store_true",
+        help="Afficher les volumes générés dans une fenêtre graphique.",
+    )
+
+    parser.add_argument(
+        "--export",
+        action="store_true",
+        help="Exporter les volumes générés dans le dossier 'export/'.",
     )
     return parser.parse_args()
 
@@ -41,24 +43,25 @@ def main() -> None:
     """Point d'entrée principal."""
     args = _parse_args()
 
-    # Instanciation du fantôme et du builder
+    if (not args.export and not args.display) :
+        print(
+            "Aucune action demandée : utilisez --display pour afficher ou --export pour exporter."
+        )
+        return
+
     phantom = EggPhantom()
     builder = VolumeBuilder(phantom)
 
-    if args.orientation is None:
-        # Aucune orientation précisée → on génère et affiche les deux
-        print("Génération des deux volumes (dessus + côté)…")
-        vol_dessus = builder.build("dessus", sigma=args.sigma)
-        vol_cote = builder.build("cote", sigma=args.sigma)
+    print("Génération des deux volumes (dessus + côté)…")
+    vol_dessus = builder.build("dessus", sigma=args.sigma)
+    vol_cote = builder.build("cote", sigma=args.sigma)
+    viewer = SliceViewer(vol_dessus, title="dessus", vol2=vol_cote, title2="côté")
+    if args.export:
+        print("Export des volumes dans le dossier 'export/'…")
+        viewer.save()
+    if args.display:
         print("Terminé. Ouverture de la fenêtre…")
-        viewer = SliceViewer(vol_dessus, title="dessus", vol2=vol_cote, title2="côté")
-    else:
-        print(f"Génération du volume en orientation '{args.orientation}'…")
-        vol = builder.build(args.orientation, sigma=args.sigma)
-        print(f"Terminé : {vol.shape}. Ouverture de la fenêtre…")
-        viewer = SliceViewer(vol, title=args.orientation)
-
-    viewer.show()
+        viewer.show()
 
 
 if __name__ == "__main__":
