@@ -41,7 +41,7 @@ class EggPhantom(Phantom):
                 valeur=255,
                 demi_axes=(140, 100, 100),
                 decalage=(0, 0, 0),
-                seuil_min=0.97,
+                seuil_min=0.90,
                 seuil_max=1.00,
                 poire=0.12,
             ),
@@ -51,7 +51,7 @@ class EggPhantom(Phantom):
                 demi_axes=(140, 100, 100),
                 decalage=(0, 0, 0),
                 seuil_min=0.00,
-                seuil_max=0.97,
+                seuil_max=0.90,
                 poire=0.12,
             ),
             ZoneConfig(
